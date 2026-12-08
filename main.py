@@ -14,13 +14,14 @@ SESSION_STRING = os.environ.get(
     "1BVtsOKoBu33tFfACqds2uYkQ-0_QWKkvyv0BYD1sk6CADMS2WdpK_lB_1fv6DpR-tRedtKhh2cqOdGF-nf0XreiwnpTfmtVCHDJ3bdQYXvbJXiq721lrgy9s-81OKKz6J_w--qdWkotMAIwiO2o8lEfAbMr5bAUMWLCe8GS7f0vGKWO7CwqtbE-BflZdUAy-lWS-CE2zZGQOg89PF2RW82GcUD3g1aWjlq6RjZCjgb3LvqPHHfjJc8z4PauIdl9DeHmtrbybut6nJeJrzYqiasUopj7lTtRHybZdnWioQgGueyKXqhI4vidl4EeAK6wvw2tl6dpziXyJiKndtykS0leENMvfu5Y=",
 ).strip()
 
-REPLY_LINES = [
-    "✨ မင်္ဂလာပါခင်ဗျာ။",
-    "လက်ရှိအချိန်တွင် ခေတ္တမအားလပ်သေးသဖြင့် မက်ဆေ့ချ်ကို တွေ့ရှိသည်နှင့် ⏳ အမြန်ဆုံး ပြန်လည်ဆက်သွယ်ပေးပါမည်။",
-    "💬 အခြားဆက်သွယ်ရန် လမ်းကြောင်း",
-    "• Messenger: https://m.me/thetwei06",
-    "နားလည်ပေးမှုအတွက် ကျေးဇူးတင်ပါသည်။ 🙏",
-]
+REPLY_TEXT = (
+    "✨ ဟယ်လို အစ်ကိုကြီး 🌷\n"
+    "အခုလောလောဆယ် ဖုန်းမကိုင်ဖြစ်သေးလို့နော် ⏳ "
+    "တွေ့တာနဲ့ အမြန်ဆုံး ပြန်ဖြေပေးပါ့မယ်ရှင့်။\n\n"
+    "💬 အခြားလမ်းကြောင်းကနေ ဆက်သွယ်ချင်ရင်\n"
+    "• Messenger: https://m.me/thetwei06\n\n"
+    "စောင့်ပေးတဲ့အတွက် ကျေးဇူးတင်ပါတယ်ရှင့် 💕"
+)
 
 COOLDOWN_SECONDS = 86400  # 24 နာရီ (24 * 60 * 60 = 86400 စက္ကန့်)
 STATE_FILE = "replied_users.json"
@@ -50,15 +51,9 @@ last_replied = load_replied_users()
 
 async def send_human_reply(event):
     await asyncio.sleep(random.uniform(3.0, 8.0))
-    for idx, line in enumerate(REPLY_LINES):
-        async with client.action(event.chat_id, "typing"):
-            await asyncio.sleep(random.uniform(1.0, 2.2))
-            if idx == 0:
-                await event.reply(line, link_preview=False)
-            else:
-                await client.send_message(event.chat_id, line, link_preview=False)
-        if idx < len(REPLY_LINES) - 1:
-            await asyncio.sleep(random.uniform(1.2, 2.5))
+    async with client.action(event.chat_id, "typing"):
+        await asyncio.sleep(random.uniform(1.0, 2.5))
+        await event.reply(REPLY_TEXT, link_preview=False)
 
 
 @client.on(events.NewMessage(outgoing=True))
@@ -112,7 +107,7 @@ async def auto_reply(event):
 
 async def main():
     await client.start()
-    print("Railway Premium Telegram Auto-Reply (Line-by-Line) စတင်အလုပ်လုပ်နေပါပြီ...")
+    print("Railway Telegram Auto-Reply စတင်အလုပ်လုပ်နေပါပြီ...")
     await client.run_until_disconnected()
 
 
