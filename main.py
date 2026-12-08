@@ -14,14 +14,13 @@ SESSION_STRING = os.environ.get(
     "1BVtsOKoBu33tFfACqds2uYkQ-0_QWKkvyv0BYD1sk6CADMS2WdpK_lB_1fv6DpR-tRedtKhh2cqOdGF-nf0XreiwnpTfmtVCHDJ3bdQYXvbJXiq721lrgy9s-81OKKz6J_w--qdWkotMAIwiO2o8lEfAbMr5bAUMWLCe8GS7f0vGKWO7CwqtbE-BflZdUAy-lWS-CE2zZGQOg89PF2RW82GcUD3g1aWjlq6RjZCjgb3LvqPHHfjJc8z4PauIdl9DeHmtrbybut6nJeJrzYqiasUopj7lTtRHybZdnWioQgGueyKXqhI4vidl4EeAK6wvw2tl6dpziXyJiKndtykS0leENMvfu5Y=",
 ).strip()
 
-REPLY_TEXT = (
-    "✨ မင်္ဂလာပါခင်ဗျာ။\n"
-    "လက်ရှိအချိန်တွင် ခေတ္တမအားလပ်သေးသဖြင့် မက်ဆေ့ချ်ကို တွေ့ရှိသည်နှင့် "
-    "⏳ အမြန်ဆုံး ပြန်လည်ဆက်သွယ်ပေးပါမည်။\n\n"
-    "💬 အခြားဆက်သွယ်ရန် လမ်းကြောင်း\n"
-    "• Messenger: https://m.me/thetwei06\n\n"
-    "နားလည်ပေးမှုအတွက် ကျေးဇူးတင်ပါသည်။ 🙏"
-)
+REPLY_LINES = [
+    "✨ မင်္ဂလာပါခင်ဗျာ။",
+    "လက်ရှိအချိန်တွင် ခေတ္တမအားလပ်သေးသဖြင့် မက်ဆေ့ချ်ကို တွေ့ရှိသည်နှင့် ⏳ အမြန်ဆုံး ပြန်လည်ဆက်သွယ်ပေးပါမည်။",
+    "💬 အခြားဆက်သွယ်ရန် လမ်းကြောင်း",
+    "• Messenger: https://m.me/thetwei06",
+    "နားလည်ပေးမှုအတွက် ကျေးဇူးတင်ပါသည်။ 🙏",
+]
 
 COOLDOWN_SECONDS = 86400  # 24 နာရီ (24 * 60 * 60 = 86400 စက္ကန့်)
 STATE_FILE = "replied_users.json"
@@ -49,6 +48,37 @@ def save_replied_users(data):
 last_replied = load_replied_users()
 
 
+async def send_human_reply(event):
+    await asyncio.sleep(random.uniform(3.0, 8.0))
+    for idx, line in enumerate(REPLY_LINES):
+        async with client.action(event.chat_id, "typing"):
+            await asyncio.sleep(random.uniform(1.0, 2.2))
+            if idx == 0:
+                await event.reply(line, link_preview=False)
+            else:
+                await client.send_message(event.chat_id, line, link_preview=False)
+        if idx < len(REPLY_LINES) - 1:
+            await asyncio.sleep(random.uniform(1.2, 2.5))
+
+
+@client.on(events.NewMessage(outgoing=True))
+async def owner_test_commands(event):
+    text = (event.raw_text or "").strip()
+    if text == "/testreply":
+        try:
+            await send_human_reply(event)
+        except FloodWaitError as e:
+            print(f"FloodWaitError on /testreply: {e.seconds}s")
+            await asyncio.sleep(e.seconds + 2)
+        except Exception as e:
+            print(f"/testreply error: {e}")
+    elif text == "/resetreply":
+        async with state_lock:
+            last_replied.clear()
+            save_replied_users(last_replied)
+        await event.reply("✅ 24h Cooldown မှတ်တမ်းများကို ရှင်းလင်းပြီးပါပြီ။")
+
+
 @client.on(events.NewMessage(incoming=True))
 async def auto_reply(event):
     if not event.is_private:
@@ -69,11 +99,7 @@ async def auto_reply(event):
         save_replied_users(last_replied)
 
     try:
-        # စက်ရုပ်လို ချက်ချင်းမပြန်ဘဲ 3-8 စက္ကန့် ခြားပြီး typing ပြ၍ ပြန်ပို့မည်
-        await asyncio.sleep(random.uniform(3.0, 8.0))
-        async with client.action(event.chat_id, "typing"):
-            await asyncio.sleep(random.uniform(1.0, 2.5))
-            await event.reply(REPLY_TEXT, link_preview=False)
+        await send_human_reply(event)
     except FloodWaitError as e:
         print(f"FloodWaitError: {e.seconds} စက္ကန့် စောင့်ရပါမည်။")
         async with state_lock:
@@ -86,7 +112,7 @@ async def auto_reply(event):
 
 async def main():
     await client.start()
-    print("Railway Premium Telegram Auto-Reply (24h Cooldown) စတင်အလုပ်လုပ်နေပါပြီ...")
+    print("Railway Premium Telegram Auto-Reply (Line-by-Line) စတင်အလုပ်လုပ်နေပါပြီ...")
     await client.run_until_disconnected()
 
 
